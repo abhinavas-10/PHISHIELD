@@ -1,5 +1,4 @@
 from pathlib import Path
-from urllib.parse import urlparse
 
 import joblib
 import pandas as pd
@@ -14,88 +13,6 @@ MODEL_PATH = (
     / "trained_model"
     / "model.pkl"
 )
-
-
-# Known legitimate domains.
-# These are checked before the ML model because the
-# training data has very few short root domains.
-
-TRUSTED_DOMAINS = {
-    # Search / Google
-    "google.com",
-    "google.co.in",
-    "google.co.uk",
-
-    # Microsoft
-    "microsoft.com",
-    "live.com",
-    "outlook.com",
-    "office.com",
-    "office365.com",
-    "bing.com",
-
-    # Apple
-    "apple.com",
-    "icloud.com",
-
-    # Amazon
-    "amazon.com",
-    "amazon.in",
-    "amazon.co.uk",
-
-    # Meta
-    "facebook.com",
-    "instagram.com",
-    "whatsapp.com",
-    "messenger.com",
-
-    # Developer / Technology
-    "github.com",
-    "gitlab.com",
-    "stackoverflow.com",
-    "npmjs.com",
-    "python.org",
-    "pypi.org",
-    "nodejs.org",
-    "docker.com",
-
-    # Education / Information
-    "wikipedia.org",
-    "coursera.org",
-    "edx.org",
-    "khanacademy.org",
-
-    # Professional
-    "linkedin.com",
-    "indeed.com",
-
-    # Video / Social
-    "youtube.com",
-    "reddit.com",
-    "x.com",
-    "twitter.com",
-
-    # Cloud / Services
-    "dropbox.com",
-    "drive.google.com",
-    "discord.com",
-    "zoom.us",
-
-    # Popular services
-    "paypal.com",
-    "stripe.com",
-    "adobe.com",
-    "canva.com",
-    "spotify.com",
-    "netflix.com",
-
-    # Indian services
-    "flipkart.com",
-    "myntra.com",
-    "irctc.co.in",
-    "gov.in",
-    "nic.in",
-}
 
 
 class PhishingPredictor:
@@ -130,44 +47,11 @@ class PhishingPredictor:
             columns=self.feature_names,
         )
 
-    @staticmethod
-    def _is_trusted_domain(url):
-        """Check whether the URL belongs to a known trusted domain."""
-
-        try:
-            hostname = urlparse(url).hostname
-
-            if not hostname:
-                return False
-
-            hostname = hostname.lower().rstrip(".")
-
-            return (
-                hostname in TRUSTED_DOMAINS
-                or any(
-                    hostname.endswith("." + domain)
-                    for domain in TRUSTED_DOMAINS
-                )
-            )
-
-        except Exception:
-            return False
-
     def predict(self, url):
         """Predict whether a URL is legitimate or phishing."""
 
         # Prepare features for the ML model.
         feature_data = self.prepare_features(url)
-
-        # Known trusted domains are handled separately because
-        # the training dataset contains very few short root domains.
-        if self._is_trusted_domain(url):
-            return {
-                "prediction": "Safe",
-                "confidence": 99.0,
-                "risk": "Low",
-                "model": self.model_name,
-            }
 
         prediction = self.model.predict(
             feature_data
@@ -180,8 +64,9 @@ class PhishingPredictor:
         # Dataset label mapping:
         # 0 = phishing
         # 1 = legitimate / safe.
-        phishing_probability = probabilities[0]
-        legitimate_probability = probabilities[1]
+        probability_by_class = dict(zip(self.model.classes_, probabilities, strict=True))
+        phishing_probability = probability_by_class[0]
+        legitimate_probability = probability_by_class[1]
 
         if prediction == 1:
             result = "Safe"
@@ -203,6 +88,7 @@ class PhishingPredictor:
                 2,
             ),
             "risk": risk,
+            "risk_score": round(phishing_probability * 100, 2),
             "model": self.model_name,
         }
 

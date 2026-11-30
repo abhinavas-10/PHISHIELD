@@ -1,10 +1,12 @@
 from flask import Blueprint, current_app, jsonify, request
 
-from extensions import db
+from extensions import db, limiter
+from feature_extractor import SUSPICIOUS_KEYWORDS, extract_features
 from models.prediction import PredictionHistory
 from predict import predict_url
 from utils.explanation import generate_explanation
-from utils.url_validator import normalize_url, validate_url
+from utils.url_validator import normalize_url, redact_url, validate_url
+from routes.auth_routes import current_user
 
 
 prediction_bp = Blueprint(
@@ -14,6 +16,7 @@ prediction_bp = Blueprint(
 
 
 @prediction_bp.post("/predict")
+@limiter.limit("20 per minute", override_defaults=False)
 def predict():
     """Analyze a URL and return its phishing prediction."""
 
@@ -67,18 +70,19 @@ def predict():
         prediction = prediction_result["prediction"]
 
         # Extract URL features for explanation generation.
-        from feature_extractor import extract_features
-
         features = extract_features(url)
 
         explanation = generate_explanation(
             features,
             prediction,
         )
+        lower_url = url.lower()
+        detected_keywords = sorted(word for word in SUSPICIOUS_KEYWORDS if word in lower_url)
 
         # Store the scan in SQLite.
         history = PredictionHistory(
-            url=url,
+            user_id=current_user().id if current_user() else None,
+            url=redact_url(url),
             prediction=prediction,
             confidence=prediction_result["confidence"],
             risk=prediction_result["risk"],
@@ -93,12 +97,15 @@ def predict():
                 "status": "success",
                 "data": {
                     "id": history.id,
-                    "url": url,
+                    "url": history.url,
                     "prediction": prediction,
                     "confidence": prediction_result[
                         "confidence"
                     ],
                     "risk": prediction_result["risk"],
+                    "risk_score": prediction_result.get("risk_score"),
+                    "explanation_type": "lexical_observations",
+                    "matched_keywords": detected_keywords,
                     "model": prediction_result["model"],
                     "summary": explanation["summary"],
                     "reasons": explanation["reasons"],
@@ -119,12 +126,10 @@ def predict():
             }
         ), 503
 
-    except Exception:
+    except Exception as error:
         db.session.rollback()
 
-        current_app.logger.exception(
-            "URL prediction failed."
-        )
+        current_app.logger.error("URL prediction failed (%s).", type(error).__name__)
 
         return jsonify(
             {

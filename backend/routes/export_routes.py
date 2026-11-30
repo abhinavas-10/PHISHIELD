@@ -4,6 +4,8 @@ import io
 from flask import Blueprint, Response, jsonify
 
 from models.prediction import PredictionHistory
+from utils.url_validator import redact_url
+from routes.auth_routes import current_user
 
 
 export_bp = Blueprint(
@@ -18,7 +20,7 @@ def export_history():
 
     try:
         scans = (
-            PredictionHistory.query
+            PredictionHistory.query.filter_by(user_id=current_user().id)
             .order_by(
                 PredictionHistory.created_at.desc()
             )
@@ -45,7 +47,7 @@ def export_history():
             writer.writerow(
                 [
                     scan.id,
-                    scan.url,
+                    redact_url(scan.url),
                     scan.prediction,
                     scan.confidence,
                     scan.risk,

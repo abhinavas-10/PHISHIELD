@@ -1,6 +1,7 @@
 from datetime import datetime, timezone
 
 from extensions import db
+from utils.url_validator import redact_url
 
 
 class PredictionHistory(db.Model):
@@ -11,6 +12,10 @@ class PredictionHistory(db.Model):
     id = db.Column(
         db.Integer,
         primary_key=True,
+    )
+    user_id = db.Column(
+        db.Integer, db.ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True, index=True,
     )
 
     url = db.Column(
@@ -49,7 +54,7 @@ class PredictionHistory(db.Model):
 
         return {
             "id": self.id,
-            "url": self.url,
+            "url": redact_url(self.url),
             "prediction": self.prediction,
             "confidence": self.confidence,
             "risk": self.risk,

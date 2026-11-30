@@ -16,10 +16,14 @@ export interface SecuritySignal {
 }
 
 export interface ScanResult {
+  id?: number | undefined;
   url: string;
   host: string;
   verdict: Verdict;
-  score: number;
+  score: number | null;
+  riskScore?: number | null;
+  risk?: "Low" | "Medium" | "High" | undefined;
+  model?: string | undefined;
   signals: SecuritySignal[];
   headline: string;
   message: string;
@@ -40,6 +44,10 @@ export function normalizeUrl(input: string): string {
   }
 
   if (/^https?:\/\//i.test(value)) {
+    return value;
+  }
+
+  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(value)) {
     return value;
   }
 
@@ -153,7 +161,7 @@ export function analyzeUrl(
       value: "Enabled",
       state: "good",
       detail:
-        "The URL uses an encrypted HTTPS connection.",
+        "The URL text uses the HTTPS scheme.",
     });
   } else {
     signals.push({
@@ -343,11 +351,12 @@ export function isProbablyUrl(
 ): boolean {
   const value = input.trim();
 
-  if (!value || value.length > 2048) {
+  if (!value || /[\s\p{Cc}\p{Cf}\\]/u.test(value)) {
     return false;
   }
 
   const normalized = normalizeUrl(value);
+  if ([...normalized].length > 2048) return false;
 
   try {
     const parsed = new URL(normalized);
@@ -357,7 +366,7 @@ export function isProbablyUrl(
         parsed.protocol === "http:" ||
         parsed.protocol === "https:"
       ) &&
-      Boolean(parsed.hostname)
+      Boolean(parsed.hostname) && !parsed.username && !parsed.password
     );
   } catch {
     return false;

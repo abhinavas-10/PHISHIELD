@@ -5,32 +5,32 @@ export const FEATURES = [
   {
     icon: ScanLine,
     title: "URL Intelligence",
-    description: "Analyze URL structure and suspicious patterns such as look-alike paths and hidden redirects.",
+    description: "Check URL length, character patterns and other lexical signals.",
   },
   {
     icon: Globe,
     title: "Domain Analysis",
-    description: "Inspect domain age and reputation to surface newly registered or low-trust hosts.",
+    description: "Inspect the hostname, estimated subdomain count and use of literal IPs.",
   },
   {
     icon: Lock,
-    title: "SSL Verification",
-    description: "Check whether the website uses a valid, correctly issued SSL certificate.",
+    title: "HTTPS Scheme",
+    description: "Identify whether the URL starts with HTTPS.",
   },
   {
     icon: ListX,
-    title: "Blacklist Detection",
-    description: "Check whether the domain appears on known threat and abuse lists.",
+    title: "Keyword Matches",
+    description: "Highlight URL keywords the scanner recognizes as potentially suspicious.",
   },
   {
     icon: Fingerprint,
     title: "Phishing Detection",
-    description: "Identify characteristics commonly associated with credential-harvesting pages.",
+    description: "Use the trained classifier to estimate phishing risk from the URL text.",
   },
   {
     icon: EyeOff,
-    title: "Privacy First",
-    description: "Minimize unnecessary storage of submitted URLs. Scans run without an account.",
+    title: "Redacted History",
+    description: "New scan records omit query parameters and fragments.",
   },
 ];
 

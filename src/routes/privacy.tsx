@@ -7,7 +7,7 @@ export const Route = createFileRoute("/privacy")({
       { title: "Privacy — PHISHIELD" },
       {
         name: "description",
-        content: "How PHISHIELD handles submitted URLs: no accounts, no tracking profiles, minimal retention.",
+        content: "How PHISHIELD handles submitted URLs: scan inputs and storage.",
       },
       { property: "og:title", content: "Privacy — PHISHIELD" },
       { property: "og:description", content: "PHISHIELD's approach to URL data, retention and tracking." },
@@ -23,11 +23,11 @@ const SECTIONS = [
   },
   {
     title: "Retention",
-    copy: "Scan history in this build lives in your browser session. Nothing is written to a permanent store.",
+    copy: "The API saves scan results and a URL with query parameters and fragments removed. URLs in older records may contain more detail. The public history page shows sample entries.",
   },
   {
     title: "Tracking",
-    copy: "No advertising trackers, no cross-site profiles, no third-party analytics embedded in the scanner.",
+    copy: "Avoid submitting URLs with secrets in their paths. The scanner sends the complete submitted URL to the prediction API for analysis.",
   },
 ];
 

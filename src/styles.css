@@ -4,11 +4,6 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/*
- * PHISHIELD design system — strictly black, white and grayscale.
- * All colors are oklch grayscale (chroma 0). No hue is allowed anywhere.
- */
-
 @theme inline {
   --radius-sm: calc(var(--radius) - 6px);
   --radius-md: calc(var(--radius) - 3px);
@@ -51,29 +46,28 @@
 :root {
   --radius: 0.875rem;
 
-  /* Dark (default) — #000000 base */
-  --background: oklch(0 0 0);
-  --foreground: oklch(1 0 0);
-  --surface: oklch(0.145 0 0); /* ~#111111 */
-  --surface-2: oklch(0.19 0 0); /* ~#181818 */
-  --card: oklch(0.115 0 0); /* ~#0d0d0d */
+  --background: #080e1d;
+  --foreground: #edf4ff;
+  --surface: #101a30;
+  --surface-2: #1f2c47;
+  --card: #111a2d; /* ~#0d0d0d */
   --card-foreground: oklch(1 0 0);
-  --popover: oklch(0.115 0 0);
+  --popover: #111a2d;
   --popover-foreground: oklch(1 0 0);
-  --primary: oklch(1 0 0);
-  --primary-foreground: oklch(0 0 0);
+  --primary: #67e8f9;
+  --primary-foreground: #05232c;
   --secondary: oklch(0.19 0 0);
   --secondary-foreground: oklch(1 0 0);
   --muted: oklch(0.19 0 0);
-  --muted-foreground: oklch(0.66 0 0); /* ~#999999 */
-  --accent: oklch(0.24 0 0);
+  --muted-foreground: #a1b1ce;
+  --accent: #242046;
   --accent-foreground: oklch(1 0 0);
-  --destructive: oklch(0.98 0 0);
+  --destructive: #fda4af;
   --destructive-foreground: oklch(0 0 0);
   --border: oklch(1 0 0 / 12%);
   --border-strong: oklch(1 0 0 / 24%);
   --input: oklch(1 0 0 / 14%);
-  --ring: oklch(1 0 0 / 40%);
+  --ring: #67e8f9;
   /* Inverted panel (light block on black page) */
   --invert: oklch(0.975 0 0); /* ~#f5f5f5 */
   --invert-foreground: oklch(0.03 0 0);
@@ -88,7 +82,7 @@
   --card-foreground: oklch(0.03 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.03 0 0);
-  --primary: oklch(0.03 0 0);
+  --primary: #075c70;
   --primary-foreground: oklch(1 0 0);
   --secondary: oklch(0.955 0 0);
   --secondary-foreground: oklch(0.03 0 0);
@@ -96,7 +90,7 @@
   --muted-foreground: oklch(0.45 0 0);
   --accent: oklch(0.93 0 0);
   --accent-foreground: oklch(0.03 0 0);
-  --destructive: oklch(0.03 0 0);
+  --destructive: #b42338;
   --destructive-foreground: oklch(1 0 0);
   --border: oklch(0 0 0 / 12%);
   --border-strong: oklch(0 0 0 / 24%);
@@ -178,4 +172,18 @@
   50% {
     transform: translateY(6px);
   }
+}
+
+.hero-aurora {
+  background: radial-gradient(ellipse at 80% 40%, color-mix(in srgb, #7654e8 22%, transparent), transparent 60%),
+    radial-gradient(ellipse at 32% 15%, color-mix(in srgb, #22d3ee 10%, transparent), transparent 65%);
+}
+
+:where(button, a, input):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise-in, .float-slow { animation: none; }
 }

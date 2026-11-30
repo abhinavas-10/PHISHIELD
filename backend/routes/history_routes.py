@@ -2,6 +2,7 @@ from flask import Blueprint, jsonify, request
 
 from extensions import db
 from models.prediction import PredictionHistory
+from routes.auth_routes import current_user
 
 
 history_bp = Blueprint(
@@ -32,6 +33,8 @@ def get_history():
             default="",
             type=str,
         ).strip()
+        if len(search) > 200:
+            return jsonify(status="error", message="Search must be at most 200 characters."), 400
 
         prediction_filter = request.args.get(
             "prediction",
@@ -42,7 +45,7 @@ def get_history():
         page = max(page, 1)
         per_page = min(max(per_page, 1), 100)
 
-        query = PredictionHistory.query
+        query = PredictionHistory.query.filter_by(user_id=current_user().id)
 
         if search:
             query = query.filter(
@@ -120,10 +123,9 @@ def get_history():
 def delete_history(scan_id):
     """Delete a prediction history record."""
 
-    scan = db.session.get(
-        PredictionHistory,
-        scan_id,
-    )
+    scan = PredictionHistory.query.filter_by(
+        id=scan_id, user_id=current_user().id,
+    ).first()
 
     if scan is None:
         return jsonify(

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Moon, Sun } from "lucide-react";
 
-/** Monochrome theme switch. The site is black-first; light mode inverts the scale. */
+/** Switch between the default dark theme and light mode. */
 export function ThemeToggle() {
   const [light, setLight] = useState(false);
 

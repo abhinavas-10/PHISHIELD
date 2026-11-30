@@ -1,7 +1,7 @@
 const STEPS = [
   { number: "01", title: "Enter URL", copy: "Paste any website URL into the scanner." },
-  { number: "02", title: "Analyze", copy: "PHISHIELD analyzes multiple URL and domain security signals." },
-  { number: "03", title: "Get Result", copy: "Receive a simple Safe, Suspicious, or Malicious result." },
+  { number: "02", title: "Analyze", copy: "PHISHIELD measures patterns in the submitted URL text." },
+  { number: "03", title: "Get Result", copy: "Review the Safe or Phishing classification and the observed URL patterns." },
 ];
 
 export function HowItWorks() {

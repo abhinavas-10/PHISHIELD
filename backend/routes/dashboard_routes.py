@@ -1,6 +1,8 @@
 from flask import Blueprint, jsonify
+from extensions import db
 
 from models.prediction import PredictionHistory
+from routes.auth_routes import current_user
 
 
 dashboard_bp = Blueprint(
@@ -14,15 +16,13 @@ def dashboard_stats():
     """Return statistics for the cybersecurity dashboard."""
 
     try:
-        total_scans = PredictionHistory.query.count()
+        user_id = current_user().id
+        query = PredictionHistory.query.filter_by(user_id=user_id)
+        total_scans = query.count()
 
-        safe_count = PredictionHistory.query.filter_by(
-            prediction="Safe"
-        ).count()
+        safe_count = query.filter_by(prediction="Safe").count()
 
-        phishing_count = PredictionHistory.query.filter_by(
-            prediction="Phishing"
-        ).count()
+        phishing_count = query.filter_by(prediction="Phishing").count()
 
         if total_scans > 0:
             safe_percentage = (
@@ -37,7 +37,7 @@ def dashboard_stats():
             phishing_percentage = 0
 
         recent_scans = (
-            PredictionHistory.query
+            query
             .order_by(
                 PredictionHistory.created_at.desc()
             )
@@ -63,6 +63,16 @@ def dashboard_stats():
                     "recent_scans": [
                         scan.to_dict()
                         for scan in recent_scans
+                    ],
+                    "daily": [
+                        {"date": day, "scans": count}
+                        for day, count in db.session.query(
+                            db.func.date(PredictionHistory.created_at),
+                            db.func.count(PredictionHistory.id),
+                        ).filter(PredictionHistory.user_id == user_id)
+                        .group_by(db.func.date(PredictionHistory.created_at))
+                        .order_by(db.func.date(PredictionHistory.created_at))
+                        .all()
                     ],
                 },
             }

@@ -9,12 +9,12 @@ export const Route = createFileRoute("/features")({
       {
         name: "description",
         content:
-          "URL intelligence, domain analysis, SSL verification, blacklist detection and phishing heuristics inside PHISHIELD.",
+          "URL structure, HTTPS scheme, keyword matches and phishing classification.",
       },
       { property: "og:title", content: "Features — PHISHIELD URL Security Analysis" },
       {
         property: "og:description",
-        content: "The security signals PHISHIELD uses to classify links as safe, suspicious or malicious.",
+        content: "What PHISHIELD observes when it classifies a URL.",
       },
     ],
   }),
@@ -26,8 +26,8 @@ function FeaturesPage() {
     <div className="mx-auto max-w-6xl px-5 py-16 sm:px-8 lg:py-24">
       <PageHeader
         eyebrow="Capabilities"
-        title="Built from security signals, not guesswork."
-        description="Each scan combines independent checks. No single indicator decides the verdict on its own."
+        title="What the scanner can tell you"
+        description="PHISHIELD extracts features from the submitted URL text and uses them to estimate phishing risk."
       />
       <div className="mt-14">
         <FeatureGrid />

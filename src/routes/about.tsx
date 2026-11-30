@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/PageHeader";
 export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
-      { title: "About PHISHIELD — Monochrome Link Security" },
+      { title: "About PHISHIELD — URL Phishing Detection" },
       {
         name: "description",
         content: "PHISHIELD is a focused URL security tool: paste a link, get a clear verdict, keep your data.",
@@ -23,11 +23,11 @@ const PRINCIPLES = [
   },
   {
     title: "Accountable verdicts",
-    copy: "Every result shows the signals behind it, so you can disagree with the verdict and still learn something.",
+    copy: "Every result can show observed URL characteristics alongside the classification.",
   },
   {
     title: "Nothing to sign up for",
-    copy: "Scanning works without an account. Submitted URLs are not stored beyond what a scan requires.",
+    copy: "Scanning works without an account. New scan records store the URL path without query parameters or fragments.",
   },
 ];
 
@@ -50,9 +50,7 @@ function AboutPage() {
       </div>
 
       <p className="mt-12 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-        Results shown in this build come from a local heuristic engine using demonstration data. The scanning
-        layer is isolated behind a single interface so a production analysis API can be connected without
-        changing the interface.
+        Live results come from a trained classifier that reads URL text. The history page shows demonstration data.
       </p>
     </div>
   );

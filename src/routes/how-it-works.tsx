@@ -17,7 +17,7 @@ export const Route = createFileRoute("/how-it-works")({
       { property: "og:title", content: "How It Works — PHISHIELD URL Scanning" },
       {
         property: "og:description",
-        content: "Three steps: enter a URL, analyze security signals, get a safe, suspicious or malicious result.",
+        content: "Three steps: enter a URL, analyze security signals, get a Safe or Phishing classification.",
       },
     ],
   }),
@@ -32,7 +32,7 @@ function HowItWorksPage() {
       <PageHeader
         eyebrow="Process"
         title="How PHISHIELD Works"
-        description="A scan is deliberately simple on the surface and layered underneath."
+        description="Submit a URL to see how the classifier assesses its structure."
       />
       <div className="mt-14">
         <HowItWorks />

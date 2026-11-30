@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Link2, Loader2, TriangleAlert } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { useEffect, useId, useRef, useState } from "react";
+import { ArrowRight, Link2, Loader2 } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { ScanResultCard } from "@/components/ScanResult";
 import { isProbablyUrl, scanUrl, type ScanResult } from "@/lib/scan";
 
-const EXAMPLES = ["google.com", "paypal.com", "bit.ly/example"];
+const EXAMPLES = ["example.com", "example.org/account"];
 
 interface Props {
   onResult?: (result: ScanResult) => void;
@@ -12,106 +13,117 @@ interface Props {
 
 export function URLScanner({ onResult, autoFocus }: Props) {
   const [value, setValue] = useState("");
-  const [status, setStatus] = useState<"idle" | "scanning" | "error">("idle");
+  const [scanning, setScanning] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
+  const [result, setResult] = useState<ScanResult | null>(null);
+  const inputId = useId();
+  const inputRef = useRef<HTMLInputElement>(null);
   const requestRef = useRef(0);
 
-  useEffect(() => () => void (requestRef.current += 1), []);
+  useEffect(() => () => { requestRef.current += 1; }, []);
 
-  async function submit(raw: string) {
-    const input = raw.trim();
+  async function submit(input: string) {
+    if (scanning) return;
     if (!isProbablyUrl(input)) {
-      setStatus("error");
-      setError("Enter a valid URL, for example example.com");
+      setError("Enter an HTTP or HTTPS URL of up to 2,048 characters with no embedded credentials.");
+      inputRef.current?.focus();
       return;
     }
+
     setError(null);
-    setNotice(null);
-    setStatus("scanning");
+    setScanning(true);
     const token = ++requestRef.current;
-    const { result, warning } = await scanUrl(input);
-    if (token !== requestRef.current) return;
-    setStatus("idle");
-    setNotice(warning ?? null);
-    onResult?.(result);
+
+    try {
+      const { result: scanResult } = await scanUrl(input);
+      if (requestRef.current !== token) return;
+      setResult(scanResult);
+      setOpen(true);
+      onResult?.(scanResult);
+    } catch (err) {
+      if (requestRef.current === token) {
+        setError(err instanceof Error ? err.message : "Unable to analyze this URL.");
+      }
+    } finally {
+      if (requestRef.current === token) setScanning(false);
+    }
   }
 
-
-  const scanning = status === "scanning";
-
   return (
-    <div className="w-full">
+    <div className="space-y-4">
       <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          void submit(value);
-        }}
-        className={cn(
-          "flex flex-col gap-2 rounded-2xl border bg-surface/60 p-2 transition-colors sm:flex-row sm:items-center",
-          error ? "border-border-strong" : "border-border focus-within:border-border-strong",
-        )}
+        onSubmit={(event) => { event.preventDefault(); void submit(value); }}
+        aria-busy={scanning}
+        className="rounded-2xl border border-cyan-400/25 bg-card p-4 shadow-panel"
       >
-        <div className="flex min-w-0 flex-1 items-center gap-3 px-3">
-          <Link2 className="size-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
-          <input
-            value={value}
-            autoFocus={autoFocus}
-            onChange={(event) => {
-              setValue(event.target.value.slice(0, 500));
-              if (error) setError(null);
-            }}
-            inputMode="url"
-            spellCheck={false}
-            placeholder="Enter URL to scan..."
-            aria-label="URL to scan"
-            className="h-11 w-full min-w-0 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
-          />
+        <label htmlFor={inputId} className="block pb-2 text-sm font-semibold">URL to analyze</label>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <div className="flex min-w-0 flex-1 items-center gap-3 rounded-xl border bg-background px-3 focus-within:border-primary">
+            <Link2 aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+            <input
+              ref={inputRef}
+              id={inputId}
+              value={value}
+              autoFocus={autoFocus}
+              onChange={(event) => { setValue(event.target.value); setError(null); }}
+              inputMode="url"
+              autoComplete="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              placeholder="https://example.com"
+              aria-invalid={Boolean(error)}
+              aria-describedby={`${inputId}-help${error ? ` ${inputId}-error` : ""}`}
+              className="h-11 w-full min-w-0 bg-transparent text-sm outline-none"
+            />
+          </div>
+          <button
+            type="submit"
+            disabled={scanning}
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-bold text-primary-foreground transition-opacity hover:opacity-85 disabled:opacity-60"
+          >
+            {scanning ? <Loader2 aria-hidden="true" className="size-4 motion-safe:animate-spin" /> : null}
+            {scanning ? "Analyzing?" : "Analyze URL"}
+            {!scanning && <ArrowRight aria-hidden="true" className="size-4" />}
+          </button>
         </div>
-        <button
-          type="submit"
-          disabled={scanning}
-          className="group inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-transparent bg-primary px-5 text-sm font-medium text-primary-foreground transition-all hover:border-border-strong hover:bg-background hover:text-foreground disabled:opacity-70"
-        >
-          {scanning ? (
-            <>
-              <Loader2 className="size-4 animate-spin" strokeWidth={2} />
-              Analyzing URL...
-            </>
-          ) : (
-            <>
-              Scan URL
-              <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" strokeWidth={2} />
-            </>
-          )}
-        </button>
+        <p id={`${inputId}-help`} className="mt-3 text-xs leading-relaxed text-muted-foreground">
+          We analyze the URL text without opening the page. Avoid submitting links with secrets in the path.
+        </p>
+        {error && <p id={`${inputId}-error`} role="alert" className="mt-2 text-sm text-destructive">{error}</p>}
       </form>
 
-      <div className="mt-4 flex flex-wrap items-center gap-2">
-        <span className="text-xs text-muted-foreground">Try examples:</span>
+      <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+        <span>Try a sample:</span>
         {EXAMPLES.map((example) => (
-          <button
-            key={example}
-            type="button"
-            onClick={() => {
-              setValue(example);
-              void submit(example);
-            }}
-            className="rounded-full border border-border bg-surface px-3 py-1.5 font-mono text-xs text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground"
-          >
+          <button key={example} type="button" disabled={scanning}
+            className="rounded-full border bg-surface px-3 py-2 font-mono hover:border-primary disabled:opacity-50"
+            onClick={() => { setValue(example); void submit(example); }}>
             {example}
           </button>
         ))}
       </div>
 
-      {error && <p className="mt-3 text-xs text-muted-foreground">{error}</p>}
-      {!error && notice && (
-        <p className="mt-3 flex items-start gap-2 text-xs text-muted-foreground">
-          <TriangleAlert className="mt-0.5 size-3 shrink-0" strokeWidth={2} />
-          {notice}
-        </p>
+      {scanning && (
+        <div role="status" className="relative space-y-3 rounded-2xl border bg-card p-4">
+          <span className="sr-only">Analyzing URL</span>
+          <div aria-hidden="true" className="h-4 w-2/5 rounded bg-surface-2 motion-safe:animate-pulse" />
+          <div aria-hidden="true" className="h-9 w-full rounded bg-surface-2 motion-safe:animate-pulse" />
+        </div>
       )}
 
+      <Dialog open={open} onOpenChange={setOpen}>
+        {result && (
+          <DialogContent
+            className="max-h-[85dvh] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto rounded-2xl p-3 sm:p-5"
+            onCloseAutoFocus={(event) => { event.preventDefault(); inputRef.current?.focus(); }}
+          >
+            <DialogTitle className="pr-9">Scan result</DialogTitle>
+            <DialogDescription className="sr-only">URL classification and observed characteristics.</DialogDescription>
+            <ScanResultCard result={result} showHistoryLink={false} />
+          </DialogContent>
+        )}
+      </Dialog>
     </div>
   );
 }

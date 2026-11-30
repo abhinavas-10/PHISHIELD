@@ -14,14 +14,5 @@ const SEEDS: Array<{ url: string; hoursAgo: number }> = [
 
 export const MOCK_HISTORY: ScanResult[] = SEEDS.map(({ url, hoursAgo }) => {
   const result = analyzeUrl(url);
-  return { ...result, scannedAt: new Date(Date.now() - hoursAgo * 3600_000).toISOString() };
+  return { ...result, score: null, scannedAt: new Date(Date.now() - hoursAgo * 3600_000).toISOString() };
 });
-
-export const LATEST_SCAN: ScanResult = MOCK_HISTORY[0]!;
-
-export const PLATFORM_STATS = [
-  { value: "1M+", label: "URLs Scanned" },
-  { value: "99.7%", label: "Detection Accuracy" },
-  { value: "24/7", label: "Real-time Protection" },
-  { value: "0", label: "Data Stored" },
-];
